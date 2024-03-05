@@ -37,17 +37,17 @@
 #ifndef SIMD_H
 #define SIMD_H
 
-#if defined(HAVE_AVX512_BW)
+#if defined(HAVE_AVX512BW) || defined(HAVE_AVX2)
 # include <immintrin.h>
-#elif defined(HAVE_AVX2)
-# include <immintrin.h>
-#elif defined(HAVE_SSE2)
+#endif
+#if defined(HAVE_SSE2)
 # include <emmintrin.h>
-#elif defined(HAVE_NEON)
+#endif
+#if defined(HAVE_NEON)
 # include <arm_neon.h>
 #endif
 
-#if defined(HAVE_AVX512_BW) || defined(HAVE_AVX2) || defined(HAVE_SSE2)
+#if defined(HAVE_AVX512BW) || defined(HAVE_AVX2) || defined(HAVE_SSE2)
 
 #ifdef _MSC_VER
 # include <intrin.h>
@@ -68,19 +68,31 @@ extern uint64_t HW;
 // do we have AVX512BW?
 inline bool have_HW_AVX512BW()
 {
+#if defined(HAVE_AVX512_BW)
   return HW & (1ULL << 62);
+#else
+  return false;
+#endif
 }
 
 // do we have AVX2?
 inline bool have_HW_AVX2()
 {
+#if defined(HAVE_AVX2)
   return HW & (1ULL << 37);
+#else
+  return false;
+#endif
 }
 
 // do we have SSE2?
 inline bool have_HW_SSE2()
 {
+#if defined(HAVE_SSE2)
   return HW & (1ULL << 26);
+#else
+  return false;
+#endif
 }
 
 // support hyperthreading?

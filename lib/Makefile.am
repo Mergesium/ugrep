@@ -16,10 +16,21 @@ libreflex_a_SOURCES   = \
         letter_scripts.cpp \
         composer.cpp
 
+if ENABLE_SIMD
+    libreflex_a_SOURCES   += \
+        matcher_sse2.cpp
+endif
 if ENABLE_AVX2
     libreflex_a_SOURCES   += \
         matcher_avx2.cpp \
         simd_avx2.cpp
+else
+if ENABLE_SIMD
+# simd_avx2.cpp contains SSE2 implementation.
+# Add it even if AVX2 is diabled, but SSE2 enabled
+    libreflex_a_SOURCES   += \
+        simd_avx2.cpp
+endif
 endif
 if ENABLE_AVX512_BW
     libreflex_a_SOURCES   += \

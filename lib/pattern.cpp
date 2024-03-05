@@ -312,20 +312,27 @@ void Pattern::init(const char *options, const uint8_t *pred)
       npy_ /= min_;
     }
     // needle count and frequency thresholds to enable needle-based search
-    uint16_t pinmax = 8;
+    uint16_t pinmax = 1;
     uint8_t freqmax1 = 91; // one position
     uint8_t freqmax2 = 251; // two positions
-#if defined(HAVE_AVX512_BW) || defined(HAVE_AVX2) || defined(HAVE_SSE2)
-    if (have_HW_AVX512BW() || have_HW_AVX2())
+#if defined(HAVE_AVX512_BW) || defined(HAVE_SSE2)
+    if (have_HW_AVX512BW())
       pinmax = 16;
-    else if (have_HW_SSE2())
+    else
+#endif
+#if defined(HAVE_AVX2)
+    if (have_HW_AVX2())
+      pinmax = 16;
+    else
+#endif
+#if defined(HAVE_SSE2)
+    if (have_HW_SSE2())
       pinmax = 8;
     else
-      pinmax = 1;
-#elif defined(HAVE_NEON)
+#endif
+      {}
+#if defined(HAVE_NEON)
     pinmax = 8;
-#else
-    pinmax = 1;
 #endif
     // get needles
     pin_ = 0;
