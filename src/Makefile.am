@@ -48,7 +48,7 @@ endif
 # Tell automake to package these into the tarball
 # FIXME: move these files to this directory, they belong with the source code.
 # FIXME: Include them with "quotes", not angle <brackets>
-noinst_INCLUDES = \
+noinst_HEADERS = \
         $(top_srcdir)/include/reflex/abslexer.h \
         $(top_srcdir)/include/reflex/absmatcher.h \
         $(top_srcdir)/include/reflex/bits.h \
