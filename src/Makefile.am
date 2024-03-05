@@ -110,7 +110,7 @@ libviiz_a_SOURCES     = \
         ../lzma/C/Ppmd7.c \
         ../lzma/C/Ppmd7Dec.c
 
-noinst_INCLUDES += \
+noinst_HEADERS += \
         $(top_srcdir)/lzma/C/viizip.h \
         $(top_srcdir)/lzma/C/7z.h \
         $(top_srcdir)/lzma/C/7zAlloc.h \
