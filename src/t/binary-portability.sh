@@ -9,6 +9,7 @@
 # The expected_detection field uses ~ as placeholder for ' '
 # so "+mmx -avx2" should be given as "+mmx~-avx2"
 
+set -x
 testname=$(basename $0)
 oIFS=$IFS IFS=, testargs=(${testname}) IFS=$oIFS
 
@@ -18,17 +19,7 @@ cpu=${testargs[2]}
 cpu_option=${testargs[3]//@/=}
 cpu_option=${cpu_option//\~/,}
 expected_detection=${testargs[4]}
-expected_detection=${expected_detection//~/ }
-
-test -z "$QEMU" && {
-    >&2 echo \$QEMU not defined - this test only makes sense with QEMU
-    exit 1
-}
-
-test -z "$QEMU" && {
-    >&2 echo \$QEMU not defined - this test only makes sense with QEMU
-    exit 1
-}
+expected_detection=${expected_detection//\~/ }
 
 type -t "qemu-$host_cpu" >/dev/null || {
     >&2 echo QEMU for $host_cpu is not installed - skipping portability test for $host_cpu
@@ -36,11 +27,12 @@ type -t "qemu-$host_cpu" >/dev/null || {
 }
 
 # FIXME: This is a hack for Ubuntu where qemu is not configured with the correct library search path
-if type -t lsb_release >/dev/null && [[ "$(lsb_release -is)" == "Ubuntu" ]] ; then
+if type -t lsb_release >/dev/null && [[ "$(lsb_release -is)" == "Ubuntu" ]] && [ -d /usr/$triplet ] ; then
     QEMU_LIBDIR="-L /usr/$triplet"
 else
     QEMU_LIBDIR=
 fi
+QEMU=qemu-$host_cpu
 
 set -o errexit
 echo TAP version 13
@@ -49,7 +41,7 @@ echo 1..4
 set -x
 # Test 1 check that QEMU supports the named CPU
 set +o pipefail
-"$QEMU" --cpu help | egrep -q "^\\s+$cpu\$" || {
+"$QEMU" --cpu help | egrep -q "\\s+$cpu(\s|\$)" || {
     echo not ok 1 - QEMU does not support the $cpu CPU
     exit 77
 }
