@@ -470,6 +470,7 @@ AM_CONDITIONAL([ENABLE_QEMU_TESTS_LINUX], [test "$build_os" = "linux-gnu"])
 AM_CONDITIONAL([ENABLE_QEMU_TESTS_ARM], [test "$host_alias" = "arm-linux-gnueabi"])
 AM_CONDITIONAL([ENABLE_QEMU_TESTS_ARMHF], [test "$host_alias" = "arm-linux-gnueabihf"])
 AM_CONDITIONAL([ENABLE_QEMU_TESTS_ARM64], [test "$host_cpu" = "aarch64"])
+AM_CONDITIONAL([ENABLE_QEMU_TESTS_X86_64], [test "$host" = "x86_64-pc-linux-gnu"])
 
 AC_CONFIG_FILES([
   Makefile

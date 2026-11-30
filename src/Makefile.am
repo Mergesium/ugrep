@@ -87,6 +87,7 @@ AM_TESTS_ENVIRONMENT = \
         CONFIGH=$(CONFIG_HEADER)
 
 TESTS = \
+        t/gdb-remote-debug.sh \
         ../tests/verify-single-thread.sh \
         ../tests/verify-multi-thread.sh
 XFAIL_TESTS =
@@ -103,6 +104,19 @@ endif
 
 portable,%: t/binary-portability.sh
 	$(LN_S) $< $@
+
+if ENABLE_QEMU_TESTS_LINUX
+
+# Built for x86_64, run on CPUS with and without SSE2/AVX2/AVX512BW
+if ENABLE_QEMU_TESTS_X86_64
+TESTS += \
+        portable,x86_64-pc-linux-gnu,Broadwell,,-avx512~-avx2~+sse2 \
+        portable,x86_64-pc-linux-gnu,Haswell,avx512bw@on~avx2@on~sse2@on,+avx512~+avx2~+sse2 \
+        portable,x86_64-pc-linux-gnu,KnightsMill-v1,,-avx512~-avx2~-sse2 \
+        portable,x86_64-pc-linux-gnu,Broadwell,sse2@off,-avx512~-avx2~-sse2 \
+        portable,x86_64-pc-linux-gnu,Haswell,sse2@off,+avx512~+avx2~-sse2
+endif
+endif
 
 if ENABLE_CROSS_COMPILED
 if ENABLE_QEMU_TESTS_LINUX

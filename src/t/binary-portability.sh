@@ -10,6 +10,7 @@
 # so "+mmx -avx2" should be given as "+mmx~-avx2"
 
 set -x
+export
 testname=$(basename $0)
 oIFS=$IFS IFS=, testargs=(${testname}) IFS=$oIFS
 
@@ -41,7 +42,7 @@ echo 1..4
 set -x
 # Test 1 check that QEMU supports the named CPU
 set +o pipefail
-"$QEMU" --cpu help | egrep -q "\\s+$cpu(\s|\$)" || {
+GDB_REMOTE=$RANDOM "$QEMU" --cpu help | egrep -q "\\s+$cpu(\s|\$)" || {
     echo not ok 1 - QEMU does not support the $cpu CPU
     exit 77
 }
@@ -50,7 +51,7 @@ set -o pipefail
 
 
 # Test 2 check that QEMU supports the given option for the CPU
-version=$("$QEMU" --cpu ${cpu}${cpu_option:+,$cpu_option} $QEMU_LIBDIR ./ugrep --version) || {
+version=$(GDB_REMOTE=$RANDOM "$QEMU" --cpu ${cpu}${cpu_option:+,$cpu_option} $QEMU_LIBDIR ./ugrep --version) || {
     res=$?
     echo res=$res
     case $res in
